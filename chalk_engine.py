@@ -4,7 +4,7 @@ from pathlib import Path
 
 STOP={"the","and","that","this","with","from","your","have","will","into","when","then","they","their","there","about","what","which","while","because","just","like","than","you","are","for","but","not","was","were","its","our","can","one","all","how","why","who","has","had","been","being","very","more","most","some","only","over","under","out","in","on","to","of","a","an","is","it","as","at","by","or","if","we","he","she","his","her","them","i"}
 def split_script(text):
-    chunks=[x.strip() for x in re.split(r'(?<=[.!?])\\s+|\\n+',text.strip()) if x.strip()]
+    chunks=[x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+',text.strip()) if x.strip()]
     return chunks or [text.strip()]
 def classify(sentence):
     s=sentence.lower()

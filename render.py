@@ -39,9 +39,29 @@ def render(plan,out_path,fps=6):
         frames=Path(td)/"frames";frames.mkdir()
         with sync_playwright() as p:
             browser=p.chromium.launch(headless=True,executable_path="/usr/bin/chromium",args=["--no-sandbox","--disable-dev-shm-usage"])
-            page=browser.new_page(viewport={"width":W,"height":H});page.set_content(html)
+            page=browser.new_page(viewport={"width":W,"height":H})
+            page_errors=[]
+            page.on("pageerror", lambda exc: page_errors.append(str(exc)))
+            page.on("console", lambda msg: print(f"BROWSER CONSOLE [{msg.type}]: {msg.text}") if msg.type == "error" else None)
+            # Inject the animation script separately so JavaScript parse/runtime errors
+            # are visible in the Actions log instead of silently leaving renderAt undefined.
+            marker="<script>"
+            if marker not in html or "</script>" not in html:
+                raise RuntimeError("Generated HTML is missing its animation script")
+            before, tail = html.rsplit(marker, 1)
+            script, after = tail.split("</script>", 1)
+            page.set_content(before + after, wait_until="load")
+            page.add_script_tag(content=script)
+            try:
+                page.wait_for_function("typeof window.renderAt === 'function'", timeout=10000)
+            except Exception as exc:
+                raise RuntimeError(
+                    "Animation function did not initialise. "
+                    f"Browser errors: {page_errors}; script prefix: {script[:500]!r}"
+                ) from exc
             for i in range(count):
-                page.evaluate("(t)=>window.renderAt(t)",i/fps);page.screenshot(path=str(frames/f"{i:06d}.png"))
+                page.evaluate("(t)=>window.renderAt(t)",i/fps)
+                page.screenshot(path=str(frames/f"{i:06d}.png"))
             browser.close()
         subprocess.run(["ffmpeg","-y","-loglevel","error","-framerate",str(fps),"-i",str(frames/"%06d.png"),"-c:v","libx264","-pix_fmt","yuv420p","-movflags","+faststart",str(out)],check=True)
     return {"frames":count,"duration_seconds":round(total,2),"file":str(out)}

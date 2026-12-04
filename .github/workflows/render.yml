@@ -1,5 +1,10 @@
 name: Render chalkboard video
 on:
+  push:
+    branches: [feature/chalkboard-engine]
+    paths:
+      - 'examples/maya-and-the-streetlamp.txt'
+      - '.github/workflows/render.yml'
   workflow_dispatch:
     inputs:
       script_path:
@@ -27,8 +32,8 @@ jobs:
       - name: Test
         run: pytest -q
       - name: Render
-        run: python chalk_engine.py "${{ inputs.script_path }}" --out "output/${{ inputs.output_name }}"
+        run: python chalk_engine.py "${{ inputs.script_path || 'examples/maya-and-the-streetlamp.txt' }}" --out "output/${{ inputs.output_name || 'maya-streetlamp-40s.mp4' }}"
       - uses: actions/upload-artifact@v4
         with:
           name: chalkboard-video
-          path: output/${{ inputs.output_name }}
+          path: output/${{ inputs.output_name || 'maya-streetlamp-40s.mp4' }}

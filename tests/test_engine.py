@@ -19,7 +19,8 @@ def test_unrelated_scripts_produce_different_visual_entities():
     a=plan_script("A cyclist rode through the rainy park.")
     b=plan_script("A child opened the house door at sunrise.")
     assert a["scenes"][0]["entities"] != b["scenes"][0]["entities"]
-    assert a["scenes"][0]["action"] != b["scenes"][0]["action"]
+    assert a["scenes"][0]["action"] == "ride"
+    assert b["scenes"][0]["action"] == "open"
 
 def test_renderer_composes_scene_from_entities_not_kind_template():
     p=plan_script("Maya repaired a lamp beside a toolbox.")

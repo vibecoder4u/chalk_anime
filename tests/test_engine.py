@@ -24,9 +24,12 @@ def test_unrelated_scripts_produce_different_visual_entities():
 
 def test_renderer_composes_scene_from_entities_not_kind_template():
     html = build_html(plan_script("Maya repaired a lamp beside a toolbox.")["scenes"])
-    assert 'class="entity lamp"' in html
-    assert 'class="entity toolbox"' in html
-    assert 'class="entity person"' in html
+    # SVG is serialized inside the JavaScript scene-data JSON string, so
+    # attribute quotes are escaped. Test the embedded entity markup tokens,
+    # not an unescaped HTML fragment that is never present in the outer page.
+    assert "entity lamp" in html
+    assert "entity toolbox" in html
+    assert "entity person" in html
     assert "window.renderAt" in html
 
 def test_empty_script_is_safe():

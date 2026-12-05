@@ -4,6 +4,10 @@ on:
     branches: [feature/chalkboard-engine]
     paths:
       - 'examples/maya-and-the-streetlamp.txt'
+      - 'chalk_engine.py'
+      - 'render.py'
+      - 'tests/**'
+      - 'requirements.txt'
       - '.github/workflows/render.yml'
   workflow_dispatch:
     inputs:

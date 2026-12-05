@@ -26,7 +26,7 @@ LEXICON = {
 }
 ACTION_GROUPS = {
  "walk": {"walk","walking","walking","wander","stroll","approach","follow","leave","return","gather","walking"},
- "run": {"run","running","rush","race","hurry","dash","nearly"},
+ "run": {"run","ran","running","rush","raced","race","hurry","hurried","dash","nearly"},
  "ride": {"ride","rode","riding","cycle","cycled","pedal","pedalled"},
  "open": {"open","opened","unlock","unlocked"},
  "repair": {"fix","fixed","repair","repaired","test","tested","trace","traced","connect","connected"},

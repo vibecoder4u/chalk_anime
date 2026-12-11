@@ -5,6 +5,7 @@ on:
     paths:
       - 'examples/maya-and-the-streetlamp.txt'
       - 'chalk_engine.py'
+      - 'scene_director.py'
       - 'render.py'
       - 'tests/**'
       - 'requirements.txt'
@@ -36,6 +37,9 @@ jobs:
       - name: Test
         run: pytest -q
       - name: Render
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL || 'openai/gpt-oss-120b' }}
         run: python chalk_engine.py "${{ inputs.script_path || 'examples/maya-and-the-streetlamp.txt' }}" --out "output/${{ inputs.output_name || 'maya-streetlamp-40s.mp4' }}"
       - uses: actions/upload-artifact@v4
         with:

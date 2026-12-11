@@ -130,8 +130,8 @@ def install_svg_art(render_module):
         html = original(scenes)
         # Reveal chalk artwork briskly; motion should carry the scene, not slow path tracing.
         html = html.replace(
-            "const stagger=j/Math.max(1,els.length)*.42;\\n            const reveal=Math.max(0,Math.min(1,(u-stagger)/.58));",
-            "const stagger=j/Math.max(1,els.length)*.10;\\n            const reveal=Math.max(0,Math.min(1,(u-stagger)/.18));"
+            "const stagger=j/Math.max(1,els.length)*.42;\n            const reveal=Math.max(0,Math.min(1,(u-stagger)/.58));",
+            "const stagger=j/Math.max(1,els.length)*.10;\n            const reveal=Math.max(0,Math.min(1,(u-stagger)/.18));"
         )
         match = re.search(r"const scenes=(.*?);window\.totalDuration=", html, re.S)
         if not match:

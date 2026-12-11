@@ -28,3 +28,20 @@ def test_svg_payload_size_is_bounded():
         pass
     else:
         raise AssertionError("oversized AI SVG must be rejected")
+
+
+def test_ai_svg_replaces_fallback_art_and_chalk_reveal_is_faster():
+    from types import SimpleNamespace
+    from scene_director import install_svg_art
+    source = (
+        'const scenes=[{"drawing":"fallback"}];window.totalDuration=3;'
+        'const stagger=j/Math.max(1,els.length)*.42;\n'
+        '            const reveal=Math.max(0,Math.min(1,(u-stagger)/.58));'
+    )
+    module = SimpleNamespace(build_html=lambda scenes: source)
+    install_svg_art(module)
+    result = module.build_html([{"visual_svg": '<g><path d="M0 0L10 10"/></g>'}])
+    assert 'M0 0L10 10' in result
+    assert '* .18' not in result
+    assert '(u-stagger)/.18' in result
+    assert '(u-stagger)/.58' not in result

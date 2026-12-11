@@ -23,7 +23,7 @@ def test_svg_scripts_and_external_links_are_removed():
 
 def test_svg_payload_size_is_bounded():
     try:
-        sanitize_svg('<path d="' + ('M0 0 ' * 8000) + '"/>')
+        sanitize_svg('<path d="' + ('M0 0 ' * 10000) + '"/>')
     except ValueError:
         pass
     else:

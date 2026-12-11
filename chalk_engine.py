@@ -25,7 +25,7 @@ LEXICON = {
  "puzzle": {"puzzle","problem","question","idea","impossible"},
 }
 ACTION_GROUPS = {
- "walk": {"walk","walking","walking","wander","stroll","approach","follow","leave","return","gather","walking"},
+ "walk": {"walk","walking","wander","stroll","approach","follow","leave","return","gather"},
  "run": {"run","ran","running","rush","raced","race","hurry","hurried","dash","nearly"},
  "ride": {"ride","rode","riding","cycle","cycled","pedal","pedalled"},
  "open": {"open","opened","unlock","unlocked"},
@@ -36,7 +36,7 @@ ACTION_GROUPS = {
  "help": {"help","helped","show","showed","hold","held","together"},
 }
 def split_script(text):
-    return [x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text.strip()) if x.strip()] or [text.strip()]
+    return [x.strip() for x in re.split(r'(?<=[.!?])\\s+|\\n+', text.strip()) if x.strip()] or [text.strip()]
 def extract_entities(sentence):
     words=re.findall(r"[a-z']+", sentence.lower())
     found=[]
@@ -45,7 +45,6 @@ def extract_entities(sentence):
         if hits:
             found.append({"type":kind,"name":hits[0]})
     if not any(e["type"]=="person" for e in found):
-        # A human protagonist is a useful visual anchor when prose implies an actor.
         actor=next((w for w in words if w in {"maya","grandfather","cyclist","neighbours","everyone"}),None)
         if actor: found.append({"type":"person","name":actor})
     if not found:
@@ -63,7 +62,6 @@ def plan_script(text):
     for i,sentence in enumerate(sentences):
         entities=extract_entities(sentence)
         action=extract_action(sentence)
-        # Scene duration follows sentence complexity, bounded for readable action.
         duration=max(3.2,min(6.2,2.7+len(sentence.split())*.13+len(entities)*.16))
         scenes.append({
             "index":i,"text":sentence,"action":action,"entities":entities,
@@ -77,8 +75,11 @@ def main():
     ap.add_argument("script"); ap.add_argument("--out",default="output/video.mp4"); ap.add_argument("--fps",type=int,default=12)
     a=ap.parse_args()
     data=plan_script(Path(a.script).read_text(encoding="utf-8"))
+    from scene_director import direct_plan, install_svg_art
+    data=direct_plan(data)
     Path("output").mkdir(exist_ok=True)
     Path("output/plan.json").write_text(json.dumps(data,indent=2),encoding="utf-8")
-    from render import render
-    print(render(data,a.out,a.fps))
+    import render as render_module
+    install_svg_art(render_module)
+    print(render_module.render(data,a.out,a.fps))
 if __name__=="__main__": main()

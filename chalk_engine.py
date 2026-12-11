@@ -36,7 +36,7 @@ ACTION_GROUPS = {
  "help": {"help","helped","show","showed","hold","held","together"},
 }
 def split_script(text):
-    return [x.strip() for x in re.split(r'(?<=[.!?])\\s+|\\n+', text.strip()) if x.strip()] or [text.strip()]
+    return [x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text.strip()) if x.strip()] or [text.strip()]
 def extract_entities(sentence):
     words=re.findall(r"[a-z']+", sentence.lower())
     found=[]

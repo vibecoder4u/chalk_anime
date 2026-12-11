@@ -61,7 +61,7 @@ def sanitize_svg(fragment):
             pieces.append(ET.tostring(safe, encoding="unicode"))
     if not pieces:
         raise ValueError("AI returned no safe SVG geometry")
-    return '<g class="entity actor">' + "".join(pieces) + "</g>"
+    return '<g class="ai-art-root">' + "".join(pieces) + "</g>"
 
 
 def direct_plan(plan):
@@ -128,7 +128,7 @@ def install_svg_art(render_module):
 
     def build_html_with_ai_art(scenes):
         html = original(scenes)
-        match = re.search(r"const scenes=(.*?);window\\.totalDuration=", html, re.S)
+        match = re.search(r"const scenes=(.*?);window\.totalDuration=", html, re.S)
         if not match:
             return html
         compiled = json.loads(match.group(1))
